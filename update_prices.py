@@ -1,24 +1,67 @@
 import json
 from datetime import datetime, timezone, timedelta
 import yfinance as yf
+import pandas as pd
 
 TICKERS = ["GOOG", "SOXX", "QQQ", "TQQQ"]
+V3_TICKERS = ["QQQ", "SOXX", "TQQQ"]
+
+def calc_rsi(close, period=14):
+    delta = close.diff()
+    gain = delta.clip(lower=0).ewm(alpha=1/period, min_periods=period, adjust=False).mean()
+    loss = (-delta.clip(upper=0)).ewm(alpha=1/period, min_periods=period, adjust=False).mean()
+    rs = gain / loss
+    return float((100 - (100 / (1 + rs))).iloc[-1])
 
 def main():
     fx_data = yf.Ticker("USDKRW=X").history(period="5d")
     fx = float(fx_data["Close"].dropna().iloc[-1]) if not fx_data.empty else 1350.0
 
     prices = {}
+    signals = {}
+
     for t in TICKERS:
-        # prepost=True로 프리마켓·애프터마켓 포함 1분봉 최신 체결가 조회
-        hist = yf.Ticker(t).history(period="1d", interval="1m", prepost=True)
-        if not hist.empty:
-            prices[t] = round(float(hist["Close"].dropna().iloc[-1]), 2)
-        else:
-            # 1분봉이 비어 있을 경우 최근 5일 종가로 대체
-            hist_d = yf.Ticker(t).history(period="5d")
-            if not hist_d.empty:
-                prices[t] = round(float(hist_d["Close"].dropna().iloc[-1]), 2)
+        hist = yf.Ticker(t).history(period="1y", interval="1d", auto_adjust=True)
+        if hist.empty:
+            continue
+        close = hist["Close"].dropna()
+        px = float(close.iloc[-1])
+        prices[t] = round(px, 2)
+
+        if t in V3_TICKERS and len(close) >= 200:
+            s200 = float(close.rolling(200).mean().iloc[-1])
+            s50 = float(close.rolling(50).mean().iloc[-1])
+            rsi = calc_rsi(close, 14)
+
+            is_t = (t == "TQQQ")
+            status = "관망 / 대기"
+            level = "neutral"
+
+            if px < s200 * 0.98:
+                status, level = "전량 철수 (200일선 -2% 이탈)", "sell"
+            elif is_t and rsi >= 70:
+                status, level = "절반 익절 (RSI 70+ 과열)", "sell"
+            elif rsi <= 30:
+                status, level = "과매도 진입 (RSI ≤ 30)", "buy"
+            elif is_t and s50 > s200 and rsi <= 45:
+                status, level = "TQQQ 불장 눌림목 (RSI ≤ 45)", "buy"
+            elif s200 <= px <= s200 * 1.015 and rsi <= 45:
+                status, level = "200일선 눌림목 (RSI ≤ 45)", "buy"
+            elif px > s200 * 1.02:
+                status, level = "200일선 +2% 돌파 안착", "buy"
+
+            # 예상 타점 계산 (버핏 v3 기준)
+            signals[t] = {
+                "px": round(px, 2),
+                "s200": round(s200, 2),
+                "s50": round(s50, 2),
+                "rsi": round(rsi, 1),
+                "status": status,
+                "level": level,
+                "target_buy_breakout": round(s200 * 1.02, 2),
+                "target_buy_pullback": round(s200 * 1.015, 2),
+                "target_stop": round(s200 * 0.98, 2)
+            }
 
     kst = timezone(timedelta(hours=9))
     now_str = datetime.now(kst).strftime("%Y-%m-%d %H:%M KST")
@@ -26,7 +69,8 @@ def main():
     out = {
         "updated_at": now_str,
         "fx": round(fx, 2),
-        "prices": prices
+        "prices": prices,
+        "signals": signals
     }
 
     with open("data.json", "w", encoding="utf-8") as f:
