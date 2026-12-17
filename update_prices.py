@@ -2,22 +2,24 @@ import json
 from datetime import datetime, timezone, timedelta
 import yfinance as yf
 
-# 자동 조회할 종목 리스트 (원하시면 여기에 티커를 추가하세요)
 TICKERS = ["GOOG", "SOXX", "QQQ", "TQQQ"]
 
 def main():
-    # 원/달러 환율 조회
     fx_data = yf.Ticker("USDKRW=X").history(period="5d")
     fx = float(fx_data["Close"].dropna().iloc[-1]) if not fx_data.empty else 1350.0
 
-    # 종목별 최근 종가/현재가 조회
     prices = {}
     for t in TICKERS:
-        hist = yf.Ticker(t).history(period="5d")
+        # prepost=True로 프리마켓·애프터마켓 포함 1분봉 최신 체결가 조회
+        hist = yf.Ticker(t).history(period="1d", interval="1m", prepost=True)
         if not hist.empty:
             prices[t] = round(float(hist["Close"].dropna().iloc[-1]), 2)
+        else:
+            # 1분봉이 비어 있을 경우 최근 5일 종가로 대체
+            hist_d = yf.Ticker(t).history(period="5d")
+            if not hist_d.empty:
+                prices[t] = round(float(hist_d["Close"].dropna().iloc[-1]), 2)
 
-    # 한국 시간(KST) 기준 업데이트 시각
     kst = timezone(timedelta(hours=9))
     now_str = datetime.now(kst).strftime("%Y-%m-%d %H:%M KST")
 
