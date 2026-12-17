@@ -1,742 +1,371 @@
 <!DOCTYPE html>
-<html lang="ko" class="dark">
+<html lang="ko">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SOXX · QQQ · TQQQ 전략 대시보드</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <title>My Stock Board · SOXX / QQQ / TQQQ</title>
   <style>
-    * {
-      box-sizing: border-box;
+    :root {
+      --bg: #0e1116;
+      --card: #161b22;
+      --card-2: #1c232d;
+      --border: #2a3441;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --blue: #58a6ff;
+      --green: #3fb950;
+      --red: #f85149;
+      --yellow: #d29922;
+      --purple: #a371f7;
     }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
-      background-color: #0e1116;
-      color: #e6edf3;
-      margin: 0;
-      padding: 0;
-      -webkit-font-smoothing: antialiased;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Malgun Gothic", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 16px;
+      line-height: 1.45;
     }
-    .tabular-nums {
-      font-variant-numeric: tabular-nums;
+    .container { max-width: 760px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
     }
-    /* Custom subtle scrollbar */
-    ::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(210, 153, 34, 0.16);
+      color: #f0c05a;
+      border: 1px solid rgba(210, 153, 34, 0.4);
+      margin-bottom: 8px;
     }
-    ::-webkit-scrollbar-track {
-      background: #0e1116;
+    .top-row { display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 8px; }
+    .total-krw { font-size: 32px; font-weight: 800; letter-spacing: -0.5px; }
+    .total-sub { font-size: 13px; color: var(--muted); margin-top: 2px; }
+    .pnl-pill {
+      font-size: 13px; font-weight: 700; padding: 4px 10px; border-radius: 8px;
+      background: rgba(63, 185, 80, 0.14); color: var(--green);
     }
-    ::-webkit-scrollbar-thumb {
-      background: #30363d;
-      border-radius: 9999px;
+    .note-banner {
+      margin-top: 10px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      font-size: 12.5px;
+      color: #c9d1d9;
     }
-    /* Compact number input styling */
-    input[type="number"]::-webkit-inner-spin-button,
-    input[type="number"]::-webkit-outer-spin-button {
-      -webkit-appearance: none;
-      margin: 0;
+    .note-banner b { color: var(--blue); }
+    .bar-wrap { margin-top: 14px; }
+    .bar {
+      display: flex; width: 100%; height: 28px; border-radius: 8px; overflow: hidden;
+      border: 1px solid var(--border); font-size: 11px; font-weight: 700;
     }
-    input[type="number"] {
-      -moz-appearance: textfield;
+    .bar > div {
+      display: flex; align-items: center; justify-content: center;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 4px;
+      transition: width 0.25s ease;
     }
-    .regime-card {
-      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    .bar-cash { background: #3b4a5e; color: #e6edf3; }
+    .bar-soxx { background: #1f6feb; color: #fff; }
+    .bar-qqq  { background: #2ea043; color: #fff; }
+    .bar-tqqq { background: #8957e5; color: #fff; }
+    .bar-legend {
+      display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px; font-size: 12px; color: var(--muted);
     }
-    .regime-card.active {
-      background: linear-gradient(180deg, rgba(31, 41, 55, 0.95) 0%, rgba(17, 24, 39, 0.98) 100%);
-      border-color: #58a6ff;
-      box-shadow: 0 0 0 1px rgba(88, 166, 255, 0.35), 0 8px 24px rgba(0, 0, 0, 0.45);
+    .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 5px; }
+
+    .phases { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    @media (max-width: 600px) { .phases { grid-template-columns: repeat(2, 1fr); } }
+    .phase {
+      background: var(--card-2); border: 1px solid var(--border); border-radius: 10px;
+      padding: 10px; cursor: pointer; transition: all 0.15s ease;
     }
+    .phase.active {
+      border-color: var(--blue);
+      background: rgba(88, 166, 255, 0.12);
+      box-shadow: 0 0 0 1px var(--blue) inset;
+    }
+    .phase-title { font-size: 13px; font-weight: 700; display: flex; justify-content: space-between; }
+    .phase-desc { font-size: 11px; color: var(--muted); margin-top: 4px; }
+    .phase-tag { font-size: 10px; color: var(--blue); font-weight: 700; }
+
+    .controls {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 12px;
+    }
+    .field label { display: block; font-size: 11px; color: var(--muted); margin-bottom: 4px; }
+    .field input {
+      width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--border);
+      border-radius: 8px; padding: 8px 10px; font-size: 13px; font-weight: 600;
+    }
+
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th {
+      text-align: left; font-size: 11px; color: var(--muted); font-weight: 600;
+      padding: 8px 6px; border-bottom: 1px solid var(--border);
+    }
+    td { padding: 10px 6px; border-bottom: 1px solid #212833; vertical-align: middle; }
+    tr:last-child td { border-bottom: none; }
+    .num { text-align: right; font-variant-numeric: tabular-nums; }
+    .ticker { font-weight: 800; font-size: 14px; }
+    .t-sub { font-size: 11px; color: var(--muted); }
+    td input {
+      width: 72px; background: var(--bg); color: var(--text); border: 1px solid var(--border);
+      border-radius: 6px; padding: 5px 6px; text-align: right; font-size: 12.5px;
+    }
+    .pos { color: var(--green); font-weight: 700; }
+    .neg { color: var(--red); font-weight: 700; }
+    .neu { color: var(--muted); }
+
+    .btn-row { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+    button {
+      background: var(--blue); color: #0b1017; border: none; border-radius: 8px;
+      padding: 9px 14px; font-size: 13px; font-weight: 700; cursor: pointer;
+    }
+    button.sec {
+      background: var(--card-2); color: var(--text); border: 1px solid var(--border);
+    }
+    .toast {
+      font-size: 12px; color: var(--green); margin-left: 4px; align-self: center;
+      opacity: 0; transition: opacity 0.2s;
+    }
+    .toast.show { opacity: 1; }
   </style>
 </head>
-<body class="min-h-screen flex justify-center items-start px-3 py-5 sm:py-8">
-  <!-- Main Dashboard Card Container -->
-  <main class="w-full max-w-[680px] bg-[#161b22] border border-[#30363d] rounded-2xl shadow-2xl overflow-hidden">
-
-    <!-- 1. Top Status Bar -->
-    <header class="px-5 pt-4 pb-3 border-b border-[#21262d] bg-[#13171d] flex flex-wrap items-center justify-between gap-2">
-      <div class="flex items-center gap-2 text-xs text-[#8b949e]">
-        <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-[#1f2937] text-[#3fb950] font-semibold border border-[#2ea043]/30">
-          <span class="w-1.5 h-1.5 rounded-full bg-[#3fb950] animate-pulse"></span>
-          전략 모니터링
-        </span>
-        <span id="live-clock" class="tabular-nums font-medium text-[#c9d1d9]">--/-- --:--:--</span>
-      </div>
-
-      <!-- Editable USD/KRW Exchange Rate -->
-      <div class="flex items-center gap-1.5 text-xs bg-[#0e1116] border border-[#30363d] rounded-lg px-2.5 py-1">
-        <span class="text-[#8b949e]">환율</span>
-        <input
-          id="fx-rate-input"
-          type="number"
-          step="0.1"
-          min="500"
-          max="3000"
-          class="w-14 bg-transparent text-right text-[#f0f6fc] font-semibold tabular-nums focus:outline-none"
-          aria-label="원달러 환율"
-        />
-        <span class="text-[#8b949e]">원</span>
-      </div>
-    </header>
-
-    <!-- 2. Portfolio Summary & Transition Notice -->
-    <section class="px-5 pt-5 pb-4">
-      <div class="flex flex-wrap items-start justify-between gap-3">
+<body>
+  <div class="container">
+    <!-- 상단 요약 카드 -->
+    <div class="card">
+      <div class="badge">메리츠 Super365 · 실시간 수동 업데이트</div>
+      <div class="top-row">
         <div>
-          <p class="text-[11px] font-medium text-[#8b949e] tracking-wide mb-1">
-            핵심 전략 자산 (SOXX · QQQ · TQQQ + 현금)
-          </p>
-          <div class="flex items-baseline gap-2.5 flex-wrap">
-            <h1 id="total-krw" class="text-3xl sm:text-4xl font-extrabold text-[#f0f6fc] tracking-tight tabular-nums">
-              0.0만원
-            </h1>
-            <span id="total-usd" class="text-sm sm:text-base font-semibold text-[#8b949e] tabular-nums">
-              $0.00
-            </span>
-          </div>
-          <!-- P&L Badges -->
-          <div class="flex flex-wrap items-center gap-2 mt-2">
-            <span id="total-pnl-badge" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold tabular-nums bg-[#21262d] text-[#c9d1d9]">
-              평가손익 $0.00 (0.00%)
-            </span>
-            <span id="total-pnl-krw-badge" class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium tabular-nums bg-[#0e1116] text-[#8b949e] border border-[#30363d]">
-              0원
-            </span>
-          </div>
+          <div class="total-krw" id="totalKrw">66,676,163원</div>
+          <div class="total-sub" id="totalUsd">총 외화자산 약 $49,390 · 대기 현금 90.8%</div>
         </div>
+        <div class="pnl-pill" id="googPill">GOOG 17주 +158,440원 (+2.66%)</div>
+      </div>
+      <div class="note-banner">
+        현재 계좌 실보유: <b>알파벳 C(GOOG) 17주</b> (평단 $261.90 · 평가액 6,105,332원) / 외화예수금 <b>60,570,831원</b> (무부채 RP 자동 이자 대기). 아래 보드는 신규 진입 계획 종목(<b>SOXX · QQQ · TQQQ</b>) 전용입니다.
+      </div>
 
-        <!-- Editable Cash Buffer (USD) -->
-        <div class="bg-[#0e1116] border border-[#30363d] rounded-xl px-3 py-2 min-w-[148px]">
-          <div class="flex items-center justify-between text-[11px] text-[#8b949e] mb-0.5">
-            <span>대기 현금 (RP)</span>
-            <span id="cash-pct-label" class="font-semibold text-[#c9d1d9] tabular-nums">0.0%</span>
-          </div>
-          <div class="flex items-center justify-between gap-1">
-            <span class="text-xs text-[#8b949e]">$</span>
-            <input
-              id="cash-usd-input"
-              type="number"
-              step="10"
-              min="0"
-              class="w-full bg-transparent text-right text-sm font-bold text-[#f0f6fc] tabular-nums focus:outline-none"
-              aria-label="대기 현금 달러"
-            />
-          </div>
-          <div id="cash-krw-label" class="text-[10px] text-right text-[#6e7681] tabular-nums mt-0.5">
-            0.0만원
-          </div>
+      <div class="bar-wrap">
+        <div class="bar" id="allocBar"></div>
+        <div class="bar-legend">
+          <span><span class="dot" style="background:#3b4a5e"></span>현금(RP)</span>
+          <span><span class="dot" style="background:#1f6feb"></span>SOXX</span>
+          <span><span class="dot" style="background:#2ea043"></span>QQQ</span>
+          <span><span class="dot" style="background:#8957e5"></span>TQQQ</span>
         </div>
       </div>
+    </div>
 
-      <!-- Subtle Transition Note (No extra table rows for GOOGL) -->
-      <div class="mt-3 px-3 py-2 rounded-lg bg-[#0e1116]/80 border border-[#21262d] flex items-center gap-2 text-[11px] text-[#8b949e]">
-        <span class="inline-block w-1.5 h-1.5 rounded-full bg-[#58a6ff] shrink-0"></span>
-        <span>전환 메모: 기존 개별주 정리 완료 (현재 실계좌 GOOGL만 보유 중 · 아래 테이블은 집중 추적용 3대 핵심 지수만 표시)</span>
+    <!-- 4단계 전략 국면 -->
+    <div class="card">
+      <div class="phases" id="phases">
+        <div class="phase active" data-phase="0">
+          <div class="phase-title">1. 관망 / RP <span class="phase-tag">● 현재</span></div>
+          <div class="phase-desc">현금 90.8% 대기 · 자동 이자 수취</div>
+        </div>
+        <div class="phase" data-phase="1">
+          <div class="phase-title">2. 1차 정찰 <span class="phase-tag"></span></div>
+          <div class="phase-desc">눌림목 분할 진입 (QQQ · SOXX)</div>
+        </div>
+        <div class="phase" data-phase="2">
+          <div class="phase-title">3. 2차 바닥 <span class="phase-tag"></span></div>
+          <div class="phase-desc">급락 시 핵심 코어 물량 확대</div>
+        </div>
+        <div class="phase" data-phase="3">
+          <div class="phase-title">4. 3차 공포 <span class="phase-tag"></span></div>
+          <div class="phase-desc">예비 현금 투입 · TQQQ 탄력 대응</div>
+        </div>
       </div>
-    </section>
+    </div>
 
-    <!-- 3. Top Stacked Allocation Bar -->
-    <section class="px-5 pb-5">
-      <div class="h-10 w-full rounded-xl overflow-hidden flex bg-[#0e1116] border border-[#30363d]" id="allocation-bar">
-        <!-- Dynamically populated by JS -->
-      </div>
-      <div class="flex flex-wrap items-center justify-between gap-2 mt-2 text-[11px] text-[#8b949e] tabular-nums" id="allocation-legend">
-        <!-- Dynamically populated by JS -->
-      </div>
-    </section>
-
-    <!-- 4. Strategy Regime Cards (4-step horizontal selector) -->
-    <section class="px-5 pb-5">
-      <div class="flex items-center justify-between mb-2">
-        <h2 class="text-xs font-semibold text-[#c9d1d9] tracking-wide">
-          전략 국면 (클릭하여 현재 단계 전환)
-        </h2>
-        <span id="active-regime-label" class="text-[11px] font-medium text-[#58a6ff]">
-          현재: 관망 / RP 대기
-        </span>
-      </div>
-
-      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2" id="regime-grid">
-        <button
-          type="button"
-          data-regime="0"
-          class="regime-card active text-left rounded-xl p-2.5 bg-[#0e1116] border border-[#30363d] hover:border-[#484f58] focus:outline-none"
-        >
-          <div class="flex items-center justify-between mb-1">
-            <span class="text-xs font-bold text-[#f0f6fc]">관망 / RP</span>
-            <span class="regime-badge text-[9px] px-1.5 py-0.5 rounded bg-[#58a6ff]/20 text-[#58a6ff] font-semibold">NOW</span>
-          </div>
-          <p class="text-[10px] text-[#8b949e] leading-snug">외화 RP 대기<br/>추세 확인 전 관망</p>
-          <div class="mt-2 h-1 rounded-full bg-[#21262d] overflow-hidden">
-            <div class="h-full w-1/4 bg-[#8b949e]"></div>
-          </div>
-        </button>
-
-        <button
-          type="button"
-          data-regime="1"
-          class="regime-card text-left rounded-xl p-2.5 bg-[#0e1116] border border-[#30363d] hover:border-[#484f58] focus:outline-none"
-        >
-          <div class="flex items-center justify-between mb-1">
-            <span class="text-xs font-bold text-[#f0f6fc]">1차 정찰</span>
-            <span class="regime-badge hidden text-[9px] px-1.5 py-0.5 rounded bg-[#58a6ff]/20 text-[#58a6ff] font-semibold">NOW</span>
-          </div>
-          <p class="text-[10px] text-[#8b949e] leading-snug">QQQ · SOXX<br/>단기 눌림목 분할</p>
-          <div class="mt-2 h-1 rounded-full bg-[#21262d] overflow-hidden">
-            <div class="h-full w-2/4 bg-[#10b981]"></div>
-          </div>
-        </button>
-
-        <button
-          type="button"
-          data-regime="2"
-          class="regime-card text-left rounded-xl p-2.5 bg-[#0e1116] border border-[#30363d] hover:border-[#484f58] focus:outline-none"
-        >
-          <div class="flex items-center justify-between mb-1">
-            <span class="text-xs font-bold text-[#f0f6fc]">2차 바닥</span>
-            <span class="regime-badge hidden text-[9px] px-1.5 py-0.5 rounded bg-[#58a6ff]/20 text-[#58a6ff] font-semibold">NOW</span>
-          </div>
-          <p class="text-[10px] text-[#8b949e] leading-snug">QQQ · SOXX<br/>깊은 조정 핵심 매집</p>
-          <div class="mt-2 h-1 rounded-full bg-[#21262d] overflow-hidden">
-            <div class="h-full w-3/4 bg-[#6366f1]"></div>
-          </div>
-        </button>
-
-        <button
-          type="button"
-          data-regime="3"
-          class="regime-card text-left rounded-xl p-2.5 bg-[#0e1116] border border-[#30363d] hover:border-[#484f58] focus:outline-none"
-        >
-          <div class="flex items-center justify-between mb-1">
-            <span class="text-xs font-bold text-[#f0f6fc]">3차 공포</span>
-            <span class="regime-badge hidden text-[9px] px-1.5 py-0.5 rounded bg-[#58a6ff]/20 text-[#58a6ff] font-semibold">NOW</span>
-          </div>
-          <p class="text-[10px] text-[#8b949e] leading-snug">TQQQ 전술 진입<br/>과매도 반등 공략</p>
-          <div class="mt-2 h-1 rounded-full bg-[#21262d] overflow-hidden">
-            <div class="h-full w-full bg-[#f59e0b]"></div>
-          </div>
-        </button>
-      </div>
-    </section>
-
-    <!-- 5. Interactive Holdings Table (Strictly SOXX, QQQ, TQQQ) -->
-    <section class="px-5 pb-4">
-      <div class="flex items-center justify-between mb-2">
-        <h2 class="text-xs font-semibold text-[#c9d1d9] tracking-wide">
-          핵심 3종목 현황 (직접 수정 시 자동 계산 · 저장)
-        </h2>
-        <span class="text-[11px] text-[#6e7681]">단위: USD ($) / 만원</span>
+    <!-- 입력 및 종목 테이블 -->
+    <div class="card">
+      <div class="controls">
+        <div class="field">
+          <label>원/달러 환율 (₩)</label>
+          <input type="number" id="fxRate" step="0.1" />
+        </div>
+        <div class="field">
+          <label>대기 현금 · 외화추정예수금 (USD)</label>
+          <input type="number" id="cashUsd" step="10" />
+        </div>
       </div>
 
-      <div class="overflow-x-auto rounded-xl border border-[#30363d] bg-[#0e1116]">
-        <table class="w-full text-left border-collapse min-w-[540px]">
+      <div style="overflow-x:auto;">
+        <table>
           <thead>
-            <tr class="border-b border-[#21262d] text-[11px] text-[#8b949e] bg-[#13171d]">
-              <th class="py-2.5 px-3 font-medium">종목</th>
-              <th class="py-2.5 px-2 font-medium text-right">수량</th>
-              <th class="py-2.5 px-2 font-medium text-right">평균단가 ($)</th>
-              <th class="py-2.5 px-2 font-medium text-right">현재가 ($)</th>
-              <th class="py-2.5 px-2 font-medium text-right">평가금액</th>
-              <th class="py-2.5 px-3 font-medium text-right">평가손익 / 수익률</th>
+            <tr>
+              <th>종목</th>
+              <th class="num">수량</th>
+              <th class="num">평균단가($)</th>
+              <th class="num">현재가($)</th>
+              <th class="num">평가금액(₩)</th>
+              <th class="num">수익률</th>
             </tr>
           </thead>
-          <tbody id="holdings-tbody" class="divide-y divide-[#21262d] text-xs">
-            <!-- Dynamically populated strictly for SOXX, QQQ, TQQQ -->
-          </tbody>
+          <tbody id="tbody"></tbody>
         </table>
       </div>
-    </section>
 
-    <!-- 6. Action Buttons & Toast Notification -->
-    <section class="px-5 pb-5 pt-1 flex flex-wrap items-center justify-between gap-2">
-      <div class="flex items-center gap-2">
-        <button
-          id="copy-telegram-btn"
-          type="button"
-          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-[#238636] hover:bg-[#2ea043] text-white transition active:scale-[0.98]"
-        >
-          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
-            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
-          </svg>
-          텔레그램 요약 복사
-        </button>
-
-        <button
-          id="save-btn"
-          type="button"
-          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-[#21262d] hover:bg-[#30363d] text-[#c9d1d9] border border-[#30363d] transition active:scale-[0.98]"
-        >
-          저장
-        </button>
+      <div class="btn-row">
+        <button id="copyBtn">텔레그램 요약 복사</button>
+        <button class="sec" id="resetBtn">기본값 초기화</button>
+        <span class="toast" id="toast">복사되었습니다!</span>
       </div>
-
-      <button
-        id="reset-btn"
-        type="button"
-        class="inline-flex items-center gap-1 px-3 py-2 rounded-xl text-xs font-medium text-[#8b949e] hover:text-[#f85149] hover:bg-[#f85149]/10 border border-transparent hover:border-[#f85149]/30 transition"
-      >
-        초기화
-      </button>
-    </section>
-
-    <!-- Footer Note -->
-    <footer class="px-5 py-3 bg-[#13171d] border-t border-[#21262d] flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#6e7681]">
-      <span>모든 수정 내역은 브라우저(localStorage)에 자동 저장됩니다.</span>
-      <span id="status-toast" class="text-[#3fb950] font-medium opacity-0 transition-opacity duration-200">
-        저장되었습니다
-      </span>
-    </footer>
-  </main>
+    </div>
+  </div>
 
   <script>
-    // Storage key for localStorage persistence
-    const STORAGE_KEY = 'strategy_dashboard_v1_soxx_qqq_tqqq';
-
-    // Default portfolio configuration
+    const KEY = "my_stock_board_v2";
     const DEFAULT_STATE = {
-      fxRate: 1350.0,
-      cashUsd: 44048.81,
-      activeRegime: 0,
-      holdings: [
-        {
-          ticker: 'SOXX',
-          name: 'iShares Semiconductor',
-          color: '#818cf8', // indigo/purple
-          badgeBg: 'rgba(129, 140, 248, 0.16)',
-          qty: 0,
-          avgPrice: 131.50,
-          curPrice: 131.50
-        },
-        {
-          ticker: 'QQQ',
-          name: 'Invesco QQQ Trust',
-          color: '#10b981', // emerald/teal
-          badgeBg: 'rgba(16, 185, 129, 0.16)',
-          qty: 0,
-          avgPrice: 520.00,
-          curPrice: 520.00
-        },
-        {
-          ticker: 'TQQQ',
-          name: 'ProShares UltraPro QQQ',
-          color: '#f59e0b', // amber/orange
-          badgeBg: 'rgba(245, 158, 11, 0.16)',
-          qty: 0,
-          avgPrice: 82.00,
-          curPrice: 82.00
-        }
+      fx: 1350,
+      cashUsd: 44867.28, // 60,570,831원 / 1,350
+      phase: 0,
+      googEvalKrw: 6105332,
+      googPnlKrw: 158440,
+      googQty: 17,
+      googAvg: 261.90,
+      stocks: [
+        { ticker: "SOXX", name: "반도체 ETF", qty: 0, avg: 128.00, price: 131.47, color: "bar-soxx" },
+        { ticker: "QQQ",  name: "나스닥 100 ETF", qty: 0, avg: 500.00, price: 515.00, color: "bar-qqq" },
+        { ticker: "TQQQ", name: "나스닥 3배 레버리지", qty: 0, avg: 44.38, price: 45.50, color: "bar-tqqq" }
       ]
     };
 
-    const REGIME_NAMES = [
-      '관망 / RP 대기',
-      '1차 정찰 (눌림목)',
-      '2차 바닥 (핵심 매집)',
-      '3차 공포 / 공격 (TQQQ)'
-    ];
-
     let state = loadState();
-    let toastTimer = null;
-
-    // Safely load state from localStorage
     function loadState() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
+        const raw = localStorage.getItem(KEY);
         if (!raw) return JSON.parse(JSON.stringify(DEFAULT_STATE));
-        const parsed = JSON.parse(raw);
-        if (!parsed || !Array.isArray(parsed.holdings) || parsed.holdings.length !== 3) {
-          return JSON.parse(JSON.stringify(DEFAULT_STATE));
-        }
-        return parsed;
-      } catch (e) {
+        return Object.assign(JSON.parse(JSON.stringify(DEFAULT_STATE)), JSON.parse(raw));
+      } catch {
         return JSON.parse(JSON.stringify(DEFAULT_STATE));
       }
     }
+    function saveState() { localStorage.setItem(KEY, JSON.stringify(state)); }
+    const fmtKrw = (n) => Math.round(n).toLocaleString("ko-KR") + "원";
+    const fmtUsd = (n) => "$" + n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
-    // Persist state to localStorage
-    function saveState(showFeedback = false) {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-        if (showFeedback) showToast('로컬에 저장되었습니다');
-      } catch (e) {
-        showToast('저장 중 오류가 발생했습니다');
-      }
-    }
+    function render() {
+      document.getElementById("fxRate").value = state.fx;
+      document.getElementById("cashUsd").value = state.cashUsd;
 
-    // Non-blocking toast feedback
-    function showToast(msg) {
-      const el = document.getElementById('status-toast');
-      if (!el) return;
-      el.textContent = msg;
-      el.classList.remove('opacity-0');
-      el.classList.add('opacity-100');
-      if (toastTimer) clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => {
-        el.classList.remove('opacity-100');
-        el.classList.add('opacity-0');
-      }, 1800);
-    }
+      const tbody = document.getElementById("tbody");
+      tbody.innerHTML = "";
 
-    // Number formatting helpers
-    function formatUsd(val) {
-      const sign = val < 0 ? '-' : '';
-      return `${sign}$${Math.abs(val).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-    }
+      let boardStockKrw = 0;
+      const parts = [];
 
-    function formatManwon(krw) {
-      const man = krw / 10000;
-      const sign = man < 0 ? '-' : '';
-      return `${sign}${Math.abs(man).toLocaleString('ko-KR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}만원`;
-    }
+      state.stocks.forEach((s, idx) => {
+        const evalUsd = s.qty * s.price;
+        const evalKrw = evalUsd * state.fx;
+        const costUsd = s.qty * s.avg;
+        const ret = costUsd > 0 ? ((evalUsd - costUsd) / costUsd) * 100 : 0;
+        boardStockKrw += evalKrw;
+        parts.push({ label: s.ticker, krw: evalKrw, cls: s.color });
 
-    function formatKrw(krw) {
-      const sign = krw < 0 ? '-' : krw > 0 ? '+' : '';
-      return `${sign}${Math.round(Math.abs(krw)).toLocaleString('ko-KR')}원`;
-    }
+        const tr = document.createElement("tr");
+        const retCls = s.qty === 0 ? "neu" : (ret >= 0 ? "pos" : "neg");
+        const retTxt = s.qty === 0 ? "-" : `${ret >= 0 ? "+" : ""}${ret.toFixed(2)}%`;
 
-    // Live updating clock (KST local browser time)
-    function updateClock() {
-      const now = new Date();
-      const mm = String(now.getMonth() + 1).padStart(2, '0');
-      const dd = String(now.getDate()).padStart(2, '0');
-      const hh = String(now.getHours()).padStart(2, '0');
-      const mi = String(now.getMinutes()).padStart(2, '0');
-      const ss = String(now.getSeconds()).padStart(2, '0');
-      document.getElementById('live-clock').textContent = `${mm}/${dd} ${hh}:${mi}:${ss}`;
-    }
-
-    // Update active regime card UI
-    function renderRegimes() {
-      const cards = document.querySelectorAll('.regime-card');
-      cards.forEach((card) => {
-        const idx = Number(card.getAttribute('data-regime'));
-        const badge = card.querySelector('.regime-badge');
-        if (idx === state.activeRegime) {
-          card.classList.add('active');
-          if (badge) badge.classList.remove('hidden');
-        } else {
-          card.classList.remove('active');
-          if (badge) badge.classList.add('hidden');
-        }
-      });
-      document.getElementById('active-regime-label').textContent = `현재: ${REGIME_NAMES[state.activeRegime] || REGIME_NAMES[0]}`;
-    }
-
-    // Render interactive holdings table rows (strictly SOXX, QQQ, TQQQ)
-    function renderTable() {
-      const tbody = document.getElementById('holdings-tbody');
-      tbody.innerHTML = '';
-
-      state.holdings.forEach((item, idx) => {
-        const costUsd = item.qty * item.avgPrice;
-        const valUsd = item.qty * item.curPrice;
-        const pnlUsd = valUsd - costUsd;
-        const pnlPct = costUsd > 0 ? (pnlUsd / costUsd) * 100 : 0;
-        const valKrw = valUsd * state.fxRate;
-        const pnlKrw = pnlUsd * state.fxRate;
-
-        const isPos = pnlUsd > 0.004;
-        const isNeg = pnlUsd < -0.004;
-        const pnlColor = isPos ? 'text-[#3fb950]' : isNeg ? 'text-[#f85149]' : 'text-[#8b949e]';
-        const sign = isPos ? '+' : '';
-
-        const tr = document.createElement('tr');
-        tr.className = 'hover:bg-[#161b22]/80 transition-colors';
         tr.innerHTML = `
-          <td class="py-3 px-3">
-            <div class="flex items-center gap-2">
-              <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: ${item.color};"></span>
-              <div>
-                <div class="font-bold text-[#f0f6fc] flex items-center gap-1.5">
-                  <span>${item.ticker}</span>
-                </div>
-                <div class="text-[10px] text-[#6e7681] leading-tight">${item.name}</div>
-              </div>
-            </div>
-          </td>
-          <td class="py-3 px-2 text-right">
-            <input
-              type="number"
-              step="1"
-              min="0"
-              data-idx="${idx}"
-              data-field="qty"
-              value="${item.qty}"
-              class="holding-input w-16 bg-[#161b22] border border-[#30363d] focus:border-[#58a6ff] rounded-lg px-2 py-1 text-right text-[#f0f6fc] font-semibold tabular-nums focus:outline-none"
-              aria-label="${item.ticker} 수량"
-            />
-          </td>
-          <td class="py-3 px-2 text-right">
-            <input
-              type="number"
-              step="0.01"
-              min="0"
-              data-idx="${idx}"
-              data-field="avgPrice"
-              value="${item.avgPrice}"
-              class="holding-input w-20 bg-[#161b22] border border-[#30363d] focus:border-[#58a6ff] rounded-lg px-2 py-1 text-right text-[#c9d1d9] tabular-nums focus:outline-none"
-              aria-label="${item.ticker} 평균단가"
-            />
-          </td>
-          <td class="py-3 px-2 text-right">
-            <input
-              type="number"
-              step="0.01"
-              min="0"
-              data-idx="${idx}"
-              data-field="curPrice"
-              value="${item.curPrice}"
-              class="holding-input w-20 bg-[#161b22] border border-[#30363d] focus:border-[#58a6ff] rounded-lg px-2 py-1 text-right text-[#f0f6fc] font-semibold tabular-nums focus:outline-none"
-              aria-label="${item.ticker} 현재가"
-            />
-          </td>
-          <td class="py-3 px-2 text-right tabular-nums">
-            <div class="font-semibold text-[#f0f6fc]">${formatUsd(valUsd)}</div>
-            <div class="text-[10px] text-[#8b949e]">${formatManwon(valKrw)}</div>
-          </td>
-          <td class="py-3 px-3 text-right tabular-nums">
-            <div class="font-semibold ${pnlColor}">${sign}${formatUsd(pnlUsd)}</div>
-            <div class="text-[10px] ${pnlColor}">${sign}${pnlPct.toFixed(2)}% · ${formatKrw(pnlKrw)}</div>
-          </td>
+          <td><div class="ticker">${s.ticker}</div><div class="t-sub">${s.name}</div></td>
+          <td class="num"><input type="number" min="0" step="1" value="${s.qty}" data-i="${idx}" data-f="qty"></td>
+          <td class="num"><input type="number" min="0" step="0.01" value="${s.avg}" data-i="${idx}" data-f="avg"></td>
+          <td class="num"><input type="number" min="0" step="0.01" value="${s.price}" data-i="${idx}" data-f="price"></td>
+          <td class="num">${fmtKrw(evalKrw)}</td>
+          <td class="num ${retCls}">${retTxt}</td>
         `;
         tbody.appendChild(tr);
       });
 
-      // Attach listeners for instant recalculation
-      document.querySelectorAll('.holding-input').forEach((input) => {
-        input.addEventListener('input', (e) => {
-          const idx = Number(e.target.getAttribute('data-idx'));
-          const field = e.target.getAttribute('data-field');
-          const num = parseFloat(e.target.value);
-          state.holdings[idx][field] = Number.isFinite(num) && num >= 0 ? num : 0;
-          saveState(false);
-          updateSummaries();
-          // Update only the calculated cells in the same row to keep input focus smooth
-          const row = e.target.closest('tr');
-          if (row) {
-            const item = state.holdings[idx];
-            const costUsd = item.qty * item.avgPrice;
-            const valUsd = item.qty * item.curPrice;
-            const pnlUsd = valUsd - costUsd;
-            const pnlPct = costUsd > 0 ? (pnlUsd / costUsd) * 100 : 0;
-            const valKrw = valUsd * state.fxRate;
-            const pnlKrw = pnlUsd * state.fxRate;
+      const cashKrw = state.cashUsd * state.fx;
+      const totalBoardKrw = cashKrw + boardStockKrw;
+      const totalWithGoogKrw = totalBoardKrw + (state.googEvalKrw || 0);
+      const totalUsd = state.fx > 0 ? totalWithGoogKrw / state.fx : 0;
+      const cashPct = totalWithGoogKrw > 0 ? (cashKrw / totalWithGoogKrw) * 100 : 0;
 
-            const isPos = pnlUsd > 0.004;
-            const isNeg = pnlUsd < -0.004;
-            const pnlColor = isPos ? 'text-[#3fb950]' : isNeg ? 'text-[#f85149]' : 'text-[#8b949e]';
-            const sign = isPos ? '+' : '';
+      document.getElementById("totalKrw").textContent = fmtKrw(totalWithGoogKrw);
+      document.getElementById("totalUsd").textContent =
+        `총 외화자산 약 ${fmtUsd(totalUsd)} · 대기 현금 ${cashPct.toFixed(1)}% (환율 ${state.fx}원)`;
 
-            const cells = row.querySelectorAll('td');
-            cells[4].innerHTML = `
-              <div class="font-semibold text-[#f0f6fc]">${formatUsd(valUsd)}</div>
-              <div class="text-[10px] text-[#8b949e]">${formatManwon(valKrw)}</div>
-            `;
-            cells[5].innerHTML = `
-              <div class="font-semibold ${pnlColor}">${sign}${formatUsd(pnlUsd)}</div>
-              <div class="text-[10px] ${pnlColor}">${sign}${pnlPct.toFixed(2)}% · ${formatKrw(pnlKrw)}</div>
-            `;
-          }
+      // 비중 바 (현금 + SOXX + QQQ + TQQQ)
+      const bar = document.getElementById("allocBar");
+      bar.innerHTML = "";
+      const allParts = [{ label: "현금", krw: cashKrw, cls: "bar-cash" }, ...parts];
+      allParts.forEach((p) => {
+        const pct = totalBoardKrw > 0 ? (p.krw / totalBoardKrw) * 100 : 0;
+        if (pct <= 0) return;
+        const d = document.createElement("div");
+        d.className = p.cls;
+        d.style.width = pct + "%";
+        d.textContent = pct >= 10 ? `${p.label} ${pct.toFixed(1)}%` : `${pct.toFixed(0)}%`;
+        bar.appendChild(d);
+      });
+
+      // 국면 표시
+      document.querySelectorAll(".phase").forEach((el, i) => {
+        el.classList.toggle("active", i === state.phase);
+        el.querySelector(".phase-tag").textContent = i === state.phase ? "● 현재" : "";
+      });
+
+      // 테이블 입력 바인딩
+      tbody.querySelectorAll("input").forEach((inp) => {
+        inp.addEventListener("change", (e) => {
+          const i = Number(e.target.dataset.i);
+          const f = e.target.dataset.f;
+          state.stocks[i][f] = Math.max(0, Number(e.target.value) || 0);
+          saveState();
+          render();
         });
       });
     }
 
-    // Update top totals, P&L badges, cash labels, and stacked allocation bar
-    function updateSummaries() {
-      let stockValUsd = 0;
-      let stockCostUsd = 0;
-
-      const segments = state.holdings.map((h) => {
-        const val = h.qty * h.curPrice;
-        const cost = h.qty * h.avgPrice;
-        stockValUsd += val;
-        stockCostUsd += cost;
-        return {
-          label: h.ticker,
-          value: val,
-          color: h.color,
-          textColor: '#ffffff'
-        };
-      });
-
-      const cashUsd = Math.max(0, state.cashUsd);
-      segments.push({
-        label: '현금',
-        value: cashUsd,
-        color: '#30363d',
-        textColor: '#e6edf3'
-      });
-
-      const totalUsd = stockValUsd + cashUsd;
-      const totalKrw = totalUsd * state.fxRate;
-      const totalPnlUsd = stockValUsd - stockCostUsd;
-      const totalPnlPct = stockCostUsd > 0 ? (totalPnlUsd / stockCostUsd) * 100 : 0;
-      const totalPnlKrw = totalPnlUsd * state.fxRate;
-
-      // Update Hero Totals
-      document.getElementById('total-krw').textContent = formatManwon(totalKrw);
-      document.getElementById('total-usd').textContent = formatUsd(totalUsd);
-
-      const pnlBadge = document.getElementById('total-pnl-badge');
-      const pnlKrwBadge = document.getElementById('total-pnl-krw-badge');
-      const isPos = totalPnlUsd > 0.004;
-      const isNeg = totalPnlUsd < -0.004;
-      const sign = isPos ? '+' : '';
-
-      pnlBadge.textContent = `평가손익 ${sign}${formatUsd(totalPnlUsd)} (${sign}${totalPnlPct.toFixed(2)}%)`;
-      pnlKrwBadge.textContent = formatKrw(totalPnlKrw);
-
-      pnlBadge.className = 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold tabular-nums ' +
-        (isPos
-          ? 'bg-[#2ea043]/20 text-[#3fb950] border border-[#2ea043]/40'
-          : isNeg
-            ? 'bg-[#f85149]/20 text-[#f85149] border border-[#f85149]/40'
-            : 'bg-[#21262d] text-[#c9d1d9] border border-[#30363d]');
-
-      // Cash Box labels
-      const cashPct = totalUsd > 0 ? (cashUsd / totalUsd) * 100 : 0;
-      document.getElementById('cash-pct-label').textContent = `${cashPct.toFixed(1)}%`;
-      document.getElementById('cash-krw-label').textContent = formatManwon(cashUsd * state.fxRate);
-
-      // Stacked Allocation Bar
-      const bar = document.getElementById('allocation-bar');
-      const legend = document.getElementById('allocation-legend');
-      bar.innerHTML = '';
-      legend.innerHTML = '';
-
-      segments.forEach((seg) => {
-        const pct = totalUsd > 0 ? (seg.value / totalUsd) * 100 : 0;
-        if (pct > 0) {
-          const div = document.createElement('div');
-          div.style.width = `${pct}%`;
-          div.style.backgroundColor = seg.color;
-          div.style.color = seg.textColor;
-          div.className = 'h-full flex flex-col items-center justify-center overflow-hidden px-1 transition-all duration-300 border-r border-[#0e1116]/40 last:border-r-0';
-          if (pct >= 11) {
-            div.innerHTML = `<span class="text-[11px] font-bold leading-none truncate">${seg.label}</span><span class="text-[10px] opacity-90 tabular-nums mt-0.5">${pct.toFixed(1)}%</span>`;
-          } else if (pct >= 5) {
-            div.innerHTML = `<span class="text-[10px] font-bold leading-none">${pct.toFixed(0)}%</span>`;
-          }
-          bar.appendChild(div);
-        }
-
-        const item = document.createElement('div');
-        item.className = 'flex items-center gap-1.5';
-        item.innerHTML = `
-          <span class="w-2 h-2 rounded-full" style="background-color: ${seg.color};"></span>
-          <span class="font-medium text-[#c9d1d9]">${seg.label}</span>
-          <span class="text-[#8b949e]">${pct.toFixed(1)}%</span>
-        `;
-        legend.appendChild(item);
-      });
-    }
-
-    // Build and copy formatted Telegram summary text
-    function copyTelegramSummary() {
-      const now = document.getElementById('live-clock').textContent;
-      const totalUsd = state.holdings.reduce((acc, h) => acc + h.qty * h.curPrice, 0) + state.cashUsd;
-      const totalKrw = totalUsd * state.fxRate;
-      const cashPct = totalUsd > 0 ? (state.cashUsd / totalUsd) * 100 : 0;
-
-      let text = `[전략 포트폴리오 현황 · ${now}]\n`;
-      text += `• 현재 국면: ${REGIME_NAMES[state.activeRegime]}\n`;
-      text += `• 환율 기준: ${state.fxRate.toLocaleString('ko-KR')}원\n`;
-      text += `• 총 자산: ${formatManwon(totalKrw)} (${formatUsd(totalUsd)})\n`;
-      text += `• 대기 현금: ${formatUsd(state.cashUsd)} (${cashPct.toFixed(1)}%)\n\n`;
-      text += `[핵심 3종목]\n`;
-
-      state.holdings.forEach((h) => {
-        const val = h.qty * h.curPrice;
-        const cost = h.qty * h.avgPrice;
-        const pnl = val - cost;
-        const pct = cost > 0 ? (pnl / cost) * 100 : 0;
-        const sign = pnl > 0 ? '+' : '';
-        text += `- ${h.ticker}: ${h.qty}주 | 평단 $${h.avgPrice.toFixed(2)} → $${h.curPrice.toFixed(2)} | ${formatUsd(val)} (${sign}${pct.toFixed(2)}%)\n`;
-      });
-
-      text += `\n※ 메모: 기존 주식 정리 후 GOOGL 보유 전환 상태`;
-
-      // Reliable copy for both standard & iframe environments
-      const textarea = document.createElement('textarea');
-      textarea.value = text;
-      textarea.style.position = 'fixed';
-      textarea.style.opacity = '0';
-      document.body.appendChild(textarea);
-      textarea.select();
-      try {
-        document.execCommand('copy');
-        showToast('텔레그램 요약이 복사되었습니다');
-      } catch (err) {
-        showToast('복사에 실패했습니다');
-      } finally {
-        document.body.removeChild(textarea);
-      }
-    }
-
-    // Bind top-level controls
-    function initEvents() {
-      const fxInput = document.getElementById('fx-rate-input');
-      const cashInput = document.getElementById('cash-usd-input');
-
-      fxInput.value = state.fxRate;
-      cashInput.value = state.cashUsd;
-
-      fxInput.addEventListener('input', (e) => {
-        const val = parseFloat(e.target.value);
-        state.fxRate = Number.isFinite(val) && val > 0 ? val : 1350;
-        saveState(false);
-        renderTable();
-        updateSummaries();
-      });
-
-      cashInput.addEventListener('input', (e) => {
-        const val = parseFloat(e.target.value);
-        state.cashUsd = Number.isFinite(val) && val >= 0 ? val : 0;
-        saveState(false);
-        updateSummaries();
-      });
-
-      document.querySelectorAll('.regime-card').forEach((card) => {
-        card.addEventListener('click', () => {
-          state.activeRegime = Number(card.getAttribute('data-regime'));
-          saveState(false);
-          renderRegimes();
-        });
-      });
-
-      document.getElementById('save-btn').addEventListener('click', () => {
-        saveState(true);
-      });
-
-      document.getElementById('copy-telegram-btn').addEventListener('click', copyTelegramSummary);
-
-      document.getElementById('reset-btn').addEventListener('click', () => {
-        state = JSON.parse(JSON.stringify(DEFAULT_STATE));
-        fxInput.value = state.fxRate;
-        cashInput.value = state.cashUsd;
-        saveState(false);
-        renderRegimes();
-        renderTable();
-        updateSummaries();
-        showToast('기본값으로 초기화되었습니다');
-      });
-    }
-
-    // Initialize dashboard
-    window.addEventListener('DOMContentLoaded', () => {
-      updateClock();
-      setInterval(updateClock, 1000);
-      initEvents();
-      renderRegimes();
-      renderTable();
-      updateSummaries();
+    document.getElementById("fxRate").addEventListener("change", (e) => {
+      state.fx = Math.max(1, Number(e.target.value) || 1350);
+      saveState(); render();
     });
+    document.getElementById("cashUsd").addEventListener("change", (e) => {
+      state.cashUsd = Math.max(0, Number(e.target.value) || 0);
+      saveState(); render();
+    });
+    document.querySelectorAll(".phase").forEach((el) => {
+      el.addEventListener("click", () => {
+        state.phase = Number(el.dataset.phase);
+        saveState(); render();
+      });
+    });
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+      saveState(); render();
+    });
+    document.getElementById("copyBtn").addEventListener("click", () => {
+      const cashKrw = Math.round(state.cashUsd * state.fx);
+      const lines = [
+        `[메리츠 Super365 포트폴리오 요약]`,
+        `• 실보유: GOOG 17주 (평단 $261.90 / +2.66%)`,
+        `• 대기현금: ${cashKrw.toLocaleString("ko-KR")}원 (${fmtUsd(state.cashUsd)})`,
+        `• 관망/계획 종목:`
+      ];
+      state.stocks.forEach((s) => {
+        lines.push(`  - ${s.ticker}: ${s.qty}주 (평단 $${s.avg} / 현재가 $${s.price})`);
+      });
+      navigator.clipboard.writeText(lines.join("\n")).then(() => {
+        const t = document.getElementById("toast");
+        t.classList.add("show");
+        setTimeout(() => t.classList.remove("show"), 1800);
+      });
+    });
+
+    render();
   </script>
 </body>
 </html>
