@@ -431,7 +431,33 @@
         setTimeout(() => t.classList.remove("show"), 1800);
       });
     });
+// GitHub Actions가 만든 data.json에서 자동 시세·환율 불러오기
+    async function fetchLivePrices() {
+      try {
+        const res = await fetch("data.json?t=" + Date.now());
+        if (!res.ok) return;
+        const data = await res.json();
 
+        if (data.fx) state.fx = data.fx;
+        if (data.prices) {
+          state.stocks.forEach((s) => {
+            if (data.prices[s.ticker] !== undefined) {
+              s.price = data.prices[s.ticker];
+            }
+          });
+        }
+        saveState();
+        render();
+
+        const badge = document.querySelector(".badge");
+        if (badge && data.updated_at) {
+          badge.textContent = `메리츠 Super365 · 자동 갱신 (${data.updated_at})`;
+        }
+      } catch (e) {
+        console.log("data.json 불러오기 대기 중");
+      }
+    }
+    fetchLivePrices();
     render();
   </script>
 </body>
