@@ -3,45 +3,24 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>My Stock Board</title>
+  <title>My Stock Board · 버핏 v3</title>
   <style>
     :root {
-      --bg: #0e1116;
-      --card: #161b22;
-      --card-2: #1c232d;
-      --border: #2a3441;
-      --text: #e6edf3;
-      --muted: #8b949e;
-      --blue: #58a6ff;
-      --green: #3fb950;
-      --red: #f85149;
-      --yellow: #d29922;
+      --bg: #0e1116; --card: #161b22; --card-2: #1c232d; --border: #2a3441;
+      --text: #e6edf3; --muted: #8b949e; --blue: #58a6ff; --green: #3fb950;
+      --red: #f85149; --yellow: #d29922;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Malgun Gothic", sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      padding: 16px;
-      line-height: 1.45;
+      background: var(--bg); color: var(--text); padding: 16px; line-height: 1.45;
     }
     .container { max-width: 820px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 16px;
-    }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px; }
     .badge {
-      display: inline-block;
-      font-size: 11px;
-      font-weight: 700;
-      padding: 3px 8px;
-      border-radius: 999px;
-      background: rgba(210, 153, 34, 0.16);
-      color: #f0c05a;
-      border: 1px solid rgba(210, 153, 34, 0.4);
-      margin-bottom: 8px;
+      display: inline-block; font-size: 11px; font-weight: 700; padding: 3px 8px;
+      border-radius: 999px; background: rgba(210, 153, 34, 0.16); color: #f0c05a;
+      border: 1px solid rgba(210, 153, 34, 0.4); margin-bottom: 8px;
     }
     .top-row { display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 8px; }
     .total-krw { font-size: 32px; font-weight: 800; letter-spacing: -0.5px; }
@@ -51,7 +30,6 @@
       background: rgba(63, 185, 80, 0.14); color: var(--green);
     }
     .pnl-pill.neg { background: rgba(248, 81, 73, 0.14); color: var(--red); }
-
     .bar-wrap { margin-top: 14px; }
     .bar {
       display: flex; width: 100%; height: 28px; border-radius: 8px; overflow: hidden;
@@ -59,43 +37,34 @@
     }
     .bar > div {
       display: flex; align-items: center; justify-content: center;
-      white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 4px;
-      transition: width 0.25s ease; color: #fff;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 4px; color: #fff;
     }
-    .bar-legend {
-      display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px; font-size: 12px; color: var(--muted);
-    }
+    .bar-legend { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px; font-size: 12px; color: var(--muted); }
     .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 5px; }
 
-    .phases { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
-    @media (max-width: 600px) { .phases { grid-template-columns: repeat(2, 1fr); } }
-    .phase {
-      background: var(--card-2); border: 1px solid var(--border); border-radius: 10px;
-      padding: 10px; cursor: pointer; transition: all 0.15s ease;
+    .sec-title { font-size: 13px; font-weight: 700; color: var(--text); margin-bottom: 10px; }
+    .sig-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    @media (max-width: 600px) { .sig-grid { grid-template-columns: 1fr; } }
+    .sig-card {
+      background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px;
     }
-    .phase.active {
-      border-color: var(--blue);
-      background: rgba(88, 166, 255, 0.12);
-      box-shadow: 0 0 0 1px var(--blue) inset;
-    }
-    .phase-title { font-size: 13px; font-weight: 700; display: flex; justify-content: space-between; }
-    .phase-desc { font-size: 11px; color: var(--muted); margin-top: 4px; }
-    .phase-tag { font-size: 10px; color: var(--blue); font-weight: 700; }
+    .sig-card.buy { border-color: rgba(63, 185, 80, 0.6); background: rgba(63, 185, 80, 0.08); }
+    .sig-card.sell { border-color: rgba(248, 81, 73, 0.6); background: rgba(248, 81, 73, 0.08); }
+    .sig-head { display: flex; justify-content: space-between; align-items: center; font-weight: 800; font-size: 14px; }
+    .sig-status { font-size: 12px; font-weight: 700; margin-top: 6px; }
+    .sig-status.buy { color: var(--green); }
+    .sig-status.sell { color: var(--red); }
+    .sig-status.neutral { color: var(--muted); }
+    .sig-meta { font-size: 11px; color: var(--muted); margin-top: 6px; line-height: 1.5; }
 
-    .controls {
-      display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 12px;
-    }
+    .controls { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 12px; }
     .field label { display: block; font-size: 11px; color: var(--muted); margin-bottom: 4px; }
     .field input {
       width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--border);
       border-radius: 8px; padding: 8px 10px; font-size: 13px; font-weight: 600;
     }
-
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    th {
-      text-align: left; font-size: 11px; color: var(--muted); font-weight: 600;
-      padding: 8px 6px; border-bottom: 1px solid var(--border);
-    }
+    th { text-align: left; font-size: 11px; color: var(--muted); font-weight: 600; padding: 8px 6px; border-bottom: 1px solid var(--border); }
     td { padding: 10px 6px; border-bottom: 1px solid #212833; vertical-align: middle; }
     tr:last-child td { border-bottom: none; }
     .num { text-align: right; font-variant-numeric: tabular-nums; }
@@ -108,54 +77,36 @@
     .pos { color: var(--green); font-weight: 700; }
     .neg { color: var(--red); font-weight: 700; }
     .neu { color: var(--muted); }
-
     .del-btn {
       background: transparent; color: var(--muted); border: 1px solid transparent;
       border-radius: 6px; padding: 4px 8px; font-size: 14px; cursor: pointer; font-weight: 700;
     }
     .del-btn:hover { color: var(--red); border-color: rgba(248, 81, 73, 0.4); background: rgba(248, 81, 73, 0.1); }
-
-    .add-box {
-      margin-top: 14px;
-      padding-top: 14px;
-      border-top: 1px solid var(--border);
-    }
+    .add-box { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border); }
     .add-title { font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 8px; }
-    .add-grid {
-      display: grid;
-      grid-template-columns: 1fr 1.2fr 0.7fr 0.9fr 0.9fr auto;
-      gap: 6px;
-      align-items: center;
-    }
-    @media (max-width: 680px) {
-      .add-grid { grid-template-columns: repeat(2, 1fr); }
-    }
+    .add-grid { display: grid; grid-template-columns: 1fr 1.2fr 0.7fr 0.9fr 0.9fr auto; gap: 6px; align-items: center; }
+    @media (max-width: 680px) { .add-grid { grid-template-columns: repeat(2, 1fr); } }
     .add-grid input {
       width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--border);
       border-radius: 8px; padding: 8px 9px; font-size: 12.5px;
     }
-
     .btn-row { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
     button.primary {
       background: var(--blue); color: #0b1017; border: none; border-radius: 8px;
-      padding: 9px 14px; font-size: 13px; font-weight: 700; cursor: pointer; white-space: nowrap;
+      padding: 9px 14px; font-size: 13px; font-weight: 700; cursor: pointer;
     }
     button.sec {
       background: var(--card-2); color: var(--text); border: 1px solid var(--border);
       border-radius: 8px; padding: 9px 14px; font-size: 13px; font-weight: 700; cursor: pointer;
     }
-    .toast {
-      font-size: 12px; color: var(--green); margin-left: 4px; align-self: center;
-      opacity: 0; transition: opacity 0.2s;
-    }
+    .toast { font-size: 12px; color: var(--green); margin-left: 4px; align-self: center; opacity: 0; transition: opacity 0.2s; }
     .toast.show { opacity: 1; }
   </style>
 </head>
 <body>
   <div class="container">
-    <!-- 상단 요약 카드 -->
     <div class="card">
-      <div class="badge">메리츠 Super365 · 종목 자유 추가/편집</div>
+      <div class="badge" id="statusBadge">메리츠 Super365 · 버핏 v3 전략</div>
       <div class="top-row">
         <div>
           <div class="total-krw" id="totalKrw">0원</div>
@@ -163,36 +114,19 @@
         </div>
         <div class="pnl-pill" id="totalPnlPill">평가손익 0원 (0.00%)</div>
       </div>
-
       <div class="bar-wrap">
         <div class="bar" id="allocBar"></div>
         <div class="bar-legend" id="barLegend"></div>
       </div>
     </div>
 
-    <!-- 4단계 전략 국면 -->
     <div class="card">
-      <div class="phases" id="phases">
-        <div class="phase active" data-phase="0">
-          <div class="phase-title">1. 관망 / RP <span class="phase-tag">● 현재</span></div>
-          <div class="phase-desc">대기 현금 유지 · 자동 이자 수취</div>
-        </div>
-        <div class="phase" data-phase="1">
-          <div class="phase-title">2. 1차 정찰 <span class="phase-tag"></span></div>
-          <div class="phase-desc">눌림목 분할 진입</div>
-        </div>
-        <div class="phase" data-phase="2">
-          <div class="phase-title">3. 2차 바닥 <span class="phase-tag"></span></div>
-          <div class="phase-desc">급락 시 코어 물량 확대</div>
-        </div>
-        <div class="phase" data-phase="3">
-          <div class="phase-title">4. 3차 공포 <span class="phase-tag"></span></div>
-          <div class="phase-desc">예비 현금 투입</div>
-        </div>
+      <div class="sec-title">버핏 v3 실시간 시그널 (200일선 · 50일선 · RSI 14)</div>
+      <div class="sig-grid" id="sigGrid">
+        <div class="sig-card"><div class="sig-meta">data.json 자동 갱신 대기 중...<br>Actions 탭에서 Run workflow를 실행하세요.</div></div>
       </div>
     </div>
 
-    <!-- 입력 및 종목 테이블 -->
     <div class="card">
       <div class="controls">
         <div class="field">
@@ -222,7 +156,6 @@
         </table>
       </div>
 
-      <!-- 종목 추가 폼 -->
       <div class="add-box">
         <div class="add-title">+ 새 종목 추가</div>
         <div class="add-grid">
@@ -246,11 +179,9 @@
   <script>
     const KEY = "my_stock_board_v3";
     const PALETTE = ["#1f6feb", "#2ea043", "#8957e5", "#d29922", "#f85149", "#0ea5e9", "#ec4899", "#14b8a6"];
-
     const DEFAULT_STATE = {
       fx: 1350,
-      cashUsd: 44867.28, // 60,570,831원 / 1,350
-      phase: 0,
+      cashUsd: 44867.28,
       stocks: [
         { ticker: "GOOG", name: "알파벳 C", qty: 17, avg: 261.90, price: 265.87 },
         { ticker: "SOXX", name: "반도체 ETF", qty: 0, avg: 128.00, price: 131.47 },
@@ -278,35 +209,24 @@
     function render() {
       document.getElementById("fxRate").value = state.fx;
       document.getElementById("cashUsd").value = state.cashUsd;
-
       const tbody = document.getElementById("tbody");
       tbody.innerHTML = "";
-
-      let totalStockKrw = 0;
-      let totalCostKrw = 0;
+      let totalStockKrw = 0, totalCostKrw = 0;
       const parts = [];
 
       state.stocks.forEach((s, idx) => {
         const color = PALETTE[idx % PALETTE.length];
-        const evalUsd = s.qty * s.price;
-        const evalKrw = evalUsd * state.fx;
-        const costUsd = s.qty * s.avg;
-        const costKrw = costUsd * state.fx;
+        const evalUsd = s.qty * s.price, evalKrw = evalUsd * state.fx;
+        const costUsd = s.qty * s.avg, costKrw = costUsd * state.fx;
         const ret = costUsd > 0 ? ((evalUsd - costUsd) / costUsd) * 100 : 0;
-
-        totalStockKrw += evalKrw;
-        totalCostKrw += costKrw;
+        totalStockKrw += evalKrw; totalCostKrw += costKrw;
         parts.push({ label: s.ticker, krw: evalKrw, color });
 
         const tr = document.createElement("tr");
         const retCls = s.qty === 0 ? "neu" : (ret >= 0 ? "pos" : "neg");
         const retTxt = s.qty === 0 ? "-" : `${ret >= 0 ? "+" : ""}${ret.toFixed(2)}%`;
-
         tr.innerHTML = `
-          <td>
-            <div class="ticker"><span class="dot" style="background:${color}"></span>${s.ticker}</div>
-            <div class="t-sub">${s.name || ""}</div>
-          </td>
+          <td><div class="ticker"><span class="dot" style="background:${color}"></span>${s.ticker}</div><div class="t-sub">${s.name || ""}</div></td>
           <td class="num"><input type="number" min="0" step="1" value="${s.qty}" data-i="${idx}" data-f="qty"></td>
           <td class="num"><input type="number" min="0" step="0.01" value="${s.avg}" data-i="${idx}" data-f="avg"></td>
           <td class="num"><input type="number" min="0" step="0.01" value="${s.price}" data-i="${idx}" data-f="price"></td>
@@ -321,63 +241,76 @@
       const totalKrw = cashKrw + totalStockKrw;
       const totalUsd = state.fx > 0 ? totalKrw / state.fx : 0;
       const cashPct = totalKrw > 0 ? (cashKrw / totalKrw) * 100 : 0;
-
       const totalPnlKrw = totalStockKrw - totalCostKrw;
       const totalRetPct = totalCostKrw > 0 ? (totalPnlKrw / totalCostKrw) * 100 : 0;
 
       document.getElementById("totalKrw").textContent = fmtKrw(totalKrw);
-      document.getElementById("totalUsd").textContent =
-        `총 외화자산 약 ${fmtUsd(totalUsd)} · 대기 현금 ${cashPct.toFixed(1)}% (환율 ${state.fx}원)`;
-
+      document.getElementById("totalUsd").textContent = `총 외화자산 약 ${fmtUsd(totalUsd)} · 대기 현금 ${cashPct.toFixed(1)}% (환율 ${state.fx}원)`;
       const pill = document.getElementById("totalPnlPill");
       pill.textContent = `평가손익 ${totalPnlKrw >= 0 ? "+" : ""}${fmtKrw(totalPnlKrw)} (${totalRetPct >= 0 ? "+" : ""}${totalRetPct.toFixed(2)}%)`;
       pill.classList.toggle("neg", totalPnlKrw < 0);
 
-      // 비중 바 + 범례
-      const bar = document.getElementById("allocBar");
-      const legend = document.getElementById("barLegend");
-      bar.innerHTML = "";
-      legend.innerHTML = "";
-
-      const allParts = [{ label: "현금(RP)", krw: cashKrw, color: "#3b4a5e" }, ...parts];
-      allParts.forEach((p) => {
+      const bar = document.getElementById("allocBar"), legend = document.getElementById("barLegend");
+      bar.innerHTML = ""; legend.innerHTML = "";
+      [{ label: "현금(RP)", krw: cashKrw, color: "#3b4a5e" }, ...parts].forEach((p) => {
         const pct = totalKrw > 0 ? (p.krw / totalKrw) * 100 : 0;
         const leg = document.createElement("span");
         leg.innerHTML = `<span class="dot" style="background:${p.color}"></span>${p.label} ${pct.toFixed(1)}%`;
         legend.appendChild(leg);
-
         if (pct <= 0) return;
         const d = document.createElement("div");
-        d.style.background = p.color;
-        d.style.width = pct + "%";
+        d.style.background = p.color; d.style.width = pct + "%";
         d.textContent = pct >= 9 ? `${p.label} ${pct.toFixed(1)}%` : `${pct.toFixed(0)}%`;
         bar.appendChild(d);
       });
 
-      // 국면 표시
-      document.querySelectorAll(".phase").forEach((el, i) => {
-        el.classList.toggle("active", i === state.phase);
-        el.querySelector(".phase-tag").textContent = i === state.phase ? "● 현재" : "";
-      });
-
-      // 입력 이벤트
       tbody.querySelectorAll("input").forEach((inp) => {
         inp.addEventListener("change", (e) => {
-          const i = Number(e.target.dataset.i);
-          const f = e.target.dataset.f;
-          state.stocks[i][f] = Math.max(0, Number(e.target.value) || 0);
+          state.stocks[Number(e.target.dataset.i)][e.target.dataset.f] = Math.max(0, Number(e.target.value) || 0);
           saveState(); render();
         });
       });
-
-      // 삭제 이벤트
       tbody.querySelectorAll(".del-btn").forEach((btn) => {
         btn.addEventListener("click", (e) => {
-          const i = Number(e.target.dataset.del);
-          state.stocks.splice(i, 1);
+          state.stocks.splice(Number(e.target.dataset.del), 1);
           saveState(); render();
         });
       });
+    }
+
+    function renderSignals(signals) {
+      const grid = document.getElementById("sigGrid");
+      if (!signals || Object.keys(signals).length === 0) return;
+      grid.innerHTML = "";
+      Object.entries(signals).forEach(([ticker, s]) => {
+        const card = document.createElement("div");
+        card.className = `sig-card ${s.level || ""}`;
+        card.innerHTML = `
+          <div class="sig-head"><span>${ticker}</span><span>$${s.px.toFixed(2)}</span></div>
+          <div class="sig-status ${s.level || "neutral"}">${s.status}</div>
+          <div class="sig-meta">200일선 $${s.s200.toFixed(2)} · 50일선 $${s.s50.toFixed(2)}<br>RSI(14): <b>${s.rsi}</b></div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    async function fetchLivePrices() {
+      try {
+        const res = await fetch("data.json?t=" + Date.now());
+        if (!res.ok) return;
+        const data = await res.json();
+        if (data.fx) state.fx = data.fx;
+        if (data.prices) {
+          state.stocks.forEach((s) => {
+            if (data.prices[s.ticker] !== undefined) s.price = data.prices[s.ticker];
+          });
+        }
+        saveState(); render();
+        if (data.signals) renderSignals(data.signals);
+        if (data.updated_at) {
+          document.getElementById("statusBadge").textContent = `메리츠 Super365 · 버핏 v3 (${data.updated_at})`;
+        }
+      } catch (e) {}
     }
 
     document.getElementById("addBtn").addEventListener("click", () => {
@@ -387,78 +320,30 @@
       const qty = Math.max(0, Number(document.getElementById("newQty").value) || 0);
       const avg = Math.max(0, Number(document.getElementById("newAvg").value) || 0);
       const price = Math.max(0, Number(document.getElementById("newPrice").value) || avg);
-
       state.stocks.push({ ticker, name, qty, avg, price });
-      document.getElementById("newTicker").value = "";
-      document.getElementById("newName").value = "";
-      document.getElementById("newQty").value = "";
-      document.getElementById("newAvg").value = "";
-      document.getElementById("newPrice").value = "";
+      ["newTicker","newName","newQty","newAvg","newPrice"].forEach(id => document.getElementById(id).value = "");
       saveState(); render();
     });
-
     document.getElementById("fxRate").addEventListener("change", (e) => {
-      state.fx = Math.max(1, Number(e.target.value) || 1350);
-      saveState(); render();
+      state.fx = Math.max(1, Number(e.target.value) || 1350); saveState(); render();
     });
     document.getElementById("cashUsd").addEventListener("change", (e) => {
-      state.cashUsd = Math.max(0, Number(e.target.value) || 0);
-      saveState(); render();
-    });
-    document.querySelectorAll(".phase").forEach((el) => {
-      el.addEventListener("click", () => {
-        state.phase = Number(el.dataset.phase);
-        saveState(); render();
-      });
+      state.cashUsd = Math.max(0, Number(e.target.value) || 0); saveState(); render();
     });
     document.getElementById("resetBtn").addEventListener("click", () => {
-      state = JSON.parse(JSON.stringify(DEFAULT_STATE));
-      saveState(); render();
+      state = JSON.parse(JSON.stringify(DEFAULT_STATE)); saveState(); render();
     });
     document.getElementById("copyBtn").addEventListener("click", () => {
-      const cashKrw = Math.round(state.cashUsd * state.fx);
-      const lines = [
-        `[메리츠 Super365 포트폴리오 요약]`,
-        `• 대기현금: ${cashKrw.toLocaleString("ko-KR")}원 (${fmtUsd(state.cashUsd)})`,
-        `• 종목 현황:`
-      ];
-      state.stocks.forEach((s) => {
-        lines.push(`  - ${s.ticker}: ${s.qty}주 (평단 $${s.avg} / 현재가 $${s.price})`);
-      });
+      const lines = [`[메리츠 Super365 포트폴리오 요약]`, `• 대기현금: ${Math.round(state.cashUsd * state.fx).toLocaleString("ko-KR")}원 (${fmtUsd(state.cashUsd)})`, `• 종목 현황:`];
+      state.stocks.forEach((s) => lines.push(`  - ${s.ticker}: ${s.qty}주 (평단 $${s.avg} / 현재가 $${s.price})`));
       navigator.clipboard.writeText(lines.join("\n")).then(() => {
-        const t = document.getElementById("toast");
-        t.classList.add("show");
+        const t = document.getElementById("toast"); t.classList.add("show");
         setTimeout(() => t.classList.remove("show"), 1800);
       });
     });
-// GitHub Actions가 만든 data.json에서 자동 시세·환율 불러오기
-    async function fetchLivePrices() {
-      try {
-        const res = await fetch("data.json?t=" + Date.now());
-        if (!res.ok) return;
-        const data = await res.json();
 
-        if (data.fx) state.fx = data.fx;
-        if (data.prices) {
-          state.stocks.forEach((s) => {
-            if (data.prices[s.ticker] !== undefined) {
-              s.price = data.prices[s.ticker];
-            }
-          });
-        }
-        saveState();
-        render();
-
-        const badge = document.querySelector(".badge");
-        if (badge && data.updated_at) {
-          badge.textContent = `메리츠 Super365 · 자동 갱신 (${data.updated_at})`;
-        }
-      } catch (e) {
-        console.log("data.json 불러오기 대기 중");
-      }
-    }
-    fetchLivePrices();
     render();
+    fetchLivePrices();
   </script>
 </body>
 </html>
