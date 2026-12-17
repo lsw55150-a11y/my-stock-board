@@ -37,12 +37,14 @@ def main():
             status = "관망 / 대기"
             level = "neutral"
 
-            if px < s200 * 0.98:
+if rsi <= 30:
+                status, level = "본대 매수 (RSI ≤ 30 패닉 과매도)", "buy"
+            elif rsi <= 40 and px < s200:
+                status, level = "정찰병 매수 (RSI ≤ 40 · 20~30%만)", "buy"
+            elif px < s200 * 0.98:
                 status, level = "전량 철수 (200일선 -2% 이탈)", "sell"
             elif is_t and rsi >= 70:
                 status, level = "절반 익절 (RSI 70+ 과열)", "sell"
-            elif rsi <= 30:
-                status, level = "과매도 진입 (RSI ≤ 30)", "buy"
             elif is_t and s50 > s200 and rsi <= 45:
                 status, level = "TQQQ 불장 눌림목 (RSI ≤ 45)", "buy"
             elif s200 <= px <= s200 * 1.015 and rsi <= 45:
