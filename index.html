@@ -359,17 +359,25 @@
       renderRebalance();
     }
 
-    function renderSignals(signals) {
+function renderSignals(signals) {
       const grid = document.getElementById("sigGrid");
       if (!signals || Object.keys(signals).length === 0) return;
       grid.innerHTML = "";
       Object.entries(signals).forEach(([ticker, s]) => {
         const card = document.createElement("div");
         card.className = `sig-card ${s.level || ""}`;
+        const targetsHtml = s.target_buy_breakout
+          ? `<div class="sig-meta" style="border-top:1px dashed var(--border); padding-top:6px; margin-top:6px;">
+              • 돌파 매수: <b style="color:var(--green)">$${s.target_buy_breakout.toFixed(2)}</b> (+2%)<br>
+              • 눌림목 존: <b>$${s.s200.toFixed(2)} ~ $${s.target_buy_pullback.toFixed(2)}</b><br>
+              • 철수 손절: <b style="color:var(--red)">$${s.target_stop.toFixed(2)}</b> (-2%)
+            </div>`
+          : "";
         card.innerHTML = `
           <div class="sig-head"><span>${ticker}</span><span>$${s.px.toFixed(2)}</span></div>
           <div class="sig-status ${s.level || "neutral"}">${s.status}</div>
           <div class="sig-meta">200일선 $${s.s200.toFixed(2)} · 50일선 $${s.s50.toFixed(2)}<br>RSI(14): <b>${s.rsi}</b></div>
+          ${targetsHtml}
         `;
         grid.appendChild(card);
       });
