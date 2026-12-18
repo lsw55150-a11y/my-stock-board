@@ -170,11 +170,7 @@
       <div class="chart-toolbar">
         <div class="sec-title" style="margin:0;">실시간 종목 차트 (TradingView · 검색 가능)</div>
         <div class="chart-search">
-          <button class="sec" onclick="loadChart('NASDAQ:NVDA')">NVDA</button>
-          <button class="sec" onclick="loadChart('NASDAQ:GOOGL')">GOOGL</button>
-          <button class="sec" onclick="loadChart('NASDAQ:QQQ')">QQQ</button>
-          <button class="sec" onclick="loadChart('NASDAQ:SOXX')">SOXX</button>
-          <button class="sec" onclick="loadChart('NASDAQ:TQQQ')">TQQQ</button>
+          <div id="chartQuickBtns" style="display:flex; gap:6px; flex-wrap:wrap;"></div>
           <input type="text" id="chartTickerInput" placeholder="티커 검색 (ORCL)" />
           <button class="primary" style="padding:5px 10px; font-size:12px;" id="chartSearchBtn">보기</button>
         </div>
@@ -370,7 +366,7 @@
     function searchCustomChart() {
       const raw = document.getElementById("chartTickerInput").value.trim().toUpperCase();
       if (!raw) return;
-      loadChart(raw.includes(":") ? raw : raw);
+      loadChart(raw);
     }
 
     function renderRebalance() {
@@ -569,6 +565,19 @@
 
       renderRebalance();
       recordAndRenderHistory(totalKrw);
+
+      // 표에 있는 종목 목록에 맞춰 차트 빠른 버튼 자동 생성
+      const qBox = document.getElementById("chartQuickBtns");
+      if (qBox) {
+        qBox.innerHTML = "";
+        state.stocks.forEach((s) => {
+          const b = document.createElement("button");
+          b.className = "sec";
+          b.textContent = s.ticker;
+          b.onclick = () => loadChart(s.ticker);
+          qBox.appendChild(b);
+        });
+      }
     }
 
     function renderSignals(signals) {
@@ -657,7 +666,7 @@
 
     render();
     fetchLivePrices();
-    loadChart("NASDAQ:NVDA");
+    loadChart(state.stocks.length > 0 ? state.stocks[0].ticker : "NVDA");
   </script>
 </body>
 </html>
