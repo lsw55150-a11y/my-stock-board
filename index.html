@@ -52,7 +52,77 @@
     .sig-status.buy { color: var(--green); }
     .sig-status.sell { color: var(--red); }
     .sig-status.neutral { color: var(--muted); }
-    <body>
+    .sig-meta { font-size: 11px; color: var(--muted); margin-top: 6px; line-height: 1.5; }
+    .rebal-row {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      background: var(--card-2); border: 1px solid var(--border); border-radius: 10px;
+      padding: 10px 12px; margin-bottom: 8px; font-size: 12.5px; flex-wrap: wrap;
+    }
+    .rebal-row:last-child { margin-bottom: 0; }
+    .rebal-left strong { font-size: 13.5px; }
+    .rebal-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .rebal-act { font-weight: 700; font-size: 12px; }
+    .controls { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 12px; }
+    .field label { display: block; font-size: 11px; color: var(--muted); margin-bottom: 4px; }
+    .field input {
+      width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--border);
+      border-radius: 8px; padding: 8px 10px; font-size: 13px; font-weight: 600;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th { text-align: left; font-size: 11px; color: var(--muted); font-weight: 600; padding: 8px 6px; border-bottom: 1px solid var(--border); }
+    td { padding: 10px 6px; border-bottom: 1px solid #212833; vertical-align: middle; }
+    tr:last-child td { border-bottom: none; }
+    .num { text-align: right; font-variant-numeric: tabular-nums; }
+    .ticker { font-weight: 800; font-size: 14px; }
+    .t-sub { font-size: 11px; color: var(--muted); }
+    td input {
+      width: 72px; background: var(--bg); color: var(--text); border: 1px solid var(--border);
+      border-radius: 6px; padding: 5px 6px; text-align: right; font-size: 12.5px;
+    }
+    .pos { color: var(--green); font-weight: 700; }
+    .neg { color: var(--red); font-weight: 700; }
+    .neu { color: var(--muted); }
+    .act-wrap { display: inline-flex; align-items: center; gap: 4px; justify-content: flex-end; }
+    .buy-btn {
+      background: rgba(63, 185, 80, 0.14); color: var(--green);
+      border: 1px solid rgba(63, 185, 80, 0.4); border-radius: 6px;
+      padding: 4px 8px; font-size: 11.5px; font-weight: 700; cursor: pointer;
+    }
+    .buy-btn:hover { background: rgba(63, 185, 80, 0.25); }
+    .sell-btn {
+      background: rgba(248, 81, 73, 0.14); color: var(--red);
+      border: 1px solid rgba(248, 81, 73, 0.4); border-radius: 6px;
+      padding: 4px 8px; font-size: 11.5px; font-weight: 700; cursor: pointer;
+    }
+    .sell-btn:hover { background: rgba(248, 81, 73, 0.25); }
+    .sell-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+    .del-btn {
+      background: transparent; color: var(--muted); border: 1px solid transparent;
+      border-radius: 6px; padding: 4px 7px; font-size: 14px; cursor: pointer; font-weight: 700;
+    }
+    .del-btn:hover { color: var(--red); border-color: rgba(248, 81, 73, 0.4); background: rgba(248, 81, 73, 0.1); }
+    .add-box { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border); }
+    .add-title { font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 8px; }
+    .add-grid { display: grid; grid-template-columns: 1fr 1.2fr 0.7fr 0.9fr 0.9fr auto; gap: 6px; align-items: center; }
+    @media (max-width: 680px) { .add-grid { grid-template-columns: repeat(2, 1fr); } }
+    .add-grid input {
+      width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--border);
+      border-radius: 8px; padding: 8px 9px; font-size: 12.5px;
+    }
+    .btn-row { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+    button.primary {
+      background: var(--blue); color: #0b1017; border: none; border-radius: 8px;
+      padding: 9px 14px; font-size: 13px; font-weight: 700; cursor: pointer;
+    }
+    button.sec {
+      background: var(--card-2); color: var(--text); border: 1px solid var(--border);
+      border-radius: 8px; padding: 9px 14px; font-size: 13px; font-weight: 700; cursor: pointer;
+    }
+    .toast { font-size: 12px; color: var(--green); margin-left: 4px; align-self: center; opacity: 0; transition: opacity 0.2s; }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
   <div class="container">
     <div class="card">
       <div class="badge" id="statusBadge">메리츠 Super365 · 버핏 v3 전략 (35:25:40)</div>
@@ -129,7 +199,7 @@
       </div>
     </div>
   </div>
-    <script>
+  <script>
     const KEY = "my_stock_board_v3";
     const TARGET_W = { QQQ: 0.35, SOXX: 0.25, TQQQ: 0.40 };
     const PALETTE = ["#1f6feb", "#2ea043", "#8957e5", "#d29922", "#f85149", "#0ea5e9", "#ec4899", "#14b8a6"];
