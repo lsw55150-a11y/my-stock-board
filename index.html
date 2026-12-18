@@ -181,7 +181,7 @@
       </div>
 
       <div class="add-box">
-        <div class="add-title">+ 새 종목 추가</div>
+        <div class="add-title">+ 새 종목 추가 (수량 입력 시 예수금 자동 차감)</div>
         <div class="add-grid">
           <input type="text" id="newTicker" placeholder="티커 (예: NVDA)" />
           <input type="text" id="newName" placeholder="종목명 (선택)" />
@@ -357,9 +357,31 @@
         bar.appendChild(d);
       });
 
+      // 수정된 부분: 수량(qty) 직접 수정 시 차액만큼 예수금 자동 차감/합산
       tbody.querySelectorAll("input").forEach((inp) => {
         inp.addEventListener("change", (e) => {
-          state.stocks[Number(e.target.dataset.i)][e.target.dataset.f] = Math.max(0, Number(e.target.value) || 0);
+          const i = Number(e.target.dataset.i);
+          const f = e.target.dataset.f;
+          const s = state.stocks[i];
+          const newVal = Math.max(0, Number(e.target.value) || 0);
+
+          if (f === "qty") {
+            const diff = newVal - s.qty;
+            const unitPx = s.avg > 0 ? s.avg : s.price;
+            const cashDelta = Number((diff * unitPx).toFixed(2));
+            if (cashDelta > state.cashUsd) {
+              alert(`예수금이 부족합니다. (필요: ${fmtUsd(cashDelta)} / 보유: ${fmtUsd(state.cashUsd)})`);
+              render();
+              return;
+            }
+            s.qty = newVal;
+            state.cashUsd = Number((state.cashUsd - cashDelta).toFixed(2));
+            if (diff !== 0) {
+              showToast(`${s.ticker} 수량 변경 (${cashDelta > 0 ? "-" : "+"}${fmtUsd(Math.abs(cashDelta))})`);
+            }
+          } else {
+            s[f] = newVal;
+          }
           saveState(); render();
         });
       });
@@ -420,9 +442,9 @@
         card.className = `sig-card ${s.level || ""}`;
         const targetsHtml = s.target_buy_breakout
           ? `<div class="sig-meta" style="border-top:1px dashed var(--border); padding-top:6px; margin-top:6px;">
-              • 돌파 매수: <b style="color:var(--green)">$${s.target_buy_breakout.toFixed(2)}</b> (+2%)<br>
-              • 눌림목 존: <b>$${s.s200.toFixed(2)} ~ $${s.target_buy_pullback.toFixed(2)}</b><br>
-              • 철수 손절: <b style="color:var(--red)">$${s.target_stop.toFixed(2)}</b> (-2%)
+- 돌파 매수: <b style="color:var(--green)">$${s.target_buy_breakout.toFixed(2)}</b> (+2%)<br>
+- 눌림목 존: <b>$${s.s200.toFixed(2)} ~ $${s.target_buy_pullback.toFixed(2)}</b><br>
+- 철수 손절: <b style="color:var(--red)">$${s.target_stop.toFixed(2)}</b> (-2%)
             </div>`
           : "";
         card.innerHTML = `
@@ -454,6 +476,7 @@
       } catch (e) {}
     }
 
+    // 수정된 부분: 새 종목 추가 시에도 매수 금액(qty * avg)만큼 예수금 자동 차감
     document.getElementById("addBtn").addEventListener("click", () => {
       const ticker = document.getElementById("newTicker").value.trim().toUpperCase();
       if (!ticker) return;
@@ -461,10 +484,18 @@
       const qty = Math.max(0, Number(document.getElementById("newQty").value) || 0);
       const avg = Math.max(0, Number(document.getElementById("newAvg").value) || 0);
       const price = Math.max(0, Number(document.getElementById("newPrice").value) || avg);
+      const cost = Number((qty * (avg > 0 ? avg : price)).toFixed(2));
+      if (cost > state.cashUsd) {
+        alert(`예수금이 부족합니다. (필요: ${fmtUsd(cost)} / 보유: ${fmtUsd(state.cashUsd)})`);
+        return;
+      }
+      state.cashUsd = Number((state.cashUsd - cost).toFixed(2));
       state.stocks.push({ ticker, name, qty, avg, price });
       ["newTicker","newName","newQty","newAvg","newPrice"].forEach(id => document.getElementById(id).value = "");
       saveState(); render();
+      if (cost > 0) showToast(`${ticker} ${qty}주 추가 완료 (-${fmtUsd(cost)})`);
     });
+
     document.getElementById("fxRate").addEventListener("change", (e) => {
       state.fx = Math.max(1, Number(e.target.value) || 1350); saveState(); render();
     });
