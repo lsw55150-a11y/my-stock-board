@@ -1,45 +1,45 @@
 {
-  "updated_at": "2026-12-18 10:44 KST",
-  "fx": 1341.48,
+  "updated_at": "2026-12-18 11:35 KST",
+  "fx": 1341.68,
   "prices": {
     "GOOG": 261.96,
-    "SOXX": 136.84,
-    "QQQ": 638.94,
-    "TQQQ": 45.45
+    "SOXX": 148.78,
+    "QQQ": 667.39,
+    "TQQQ": 51.51
   },
   "signals": {
     "SOXX": {
-      "px": 136.84,
-      "s200": 162.06,
-      "s50": 150.94,
-      "rsi": 48.2,
+      "px": 148.78,
+      "s200": 162.23,
+      "s50": 150.04,
+      "rsi": 55.6,
       "status": "전량 철수 (200일선 -2% 이탈)",
       "level": "sell",
-      "target_buy_breakout": 165.3,
-      "target_buy_pullback": 164.49,
-      "target_stop": 158.81
+      "target_buy_breakout": 165.48,
+      "target_buy_pullback": 164.67,
+      "target_stop": 158.99
     },
     "QQQ": {
-      "px": 638.94,
-      "s200": 685.7,
-      "s50": 681.33,
-      "rsi": 44.1,
+      "px": 667.39,
+      "s200": 686.0,
+      "s50": 679.53,
+      "rsi": 53.3,
       "status": "전량 철수 (200일선 -2% 이탈)",
       "level": "sell",
-      "target_buy_breakout": 699.42,
-      "target_buy_pullback": 695.99,
-      "target_stop": 671.99
+      "target_buy_breakout": 699.72,
+      "target_buy_pullback": 696.29,
+      "target_stop": 672.28
     },
     "TQQQ": {
-      "px": 45.45,
+      "px": 51.51,
       "s200": 65.35,
-      "s50": 58.98,
-      "rsi": 41.7,
+      "s50": 58.34,
+      "rsi": 50.8,
       "status": "전량 철수 (200일선 -2% 이탈)",
       "level": "sell",
-      "target_buy_breakout": 66.65,
+      "target_buy_breakout": 66.66,
       "target_buy_pullback": 66.33,
-      "target_stop": 64.04
+      "target_stop": 64.05
     }
   }
 }
