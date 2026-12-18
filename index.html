@@ -194,7 +194,6 @@
 
       <div class="btn-row">
         <button class="primary" id="copyBtn">텔레그램 요약 복사</button>
-        <button class="sec" id="resetBtn">기본값 초기화</button>
         <span class="toast" id="toast">복사되었습니다!</span>
       </div>
     </div>
@@ -471,9 +470,6 @@
     });
     document.getElementById("cashUsd").addEventListener("change", (e) => {
       state.cashUsd = Math.max(0, Number(e.target.value) || 0); saveState(); render();
-    });
-    document.getElementById("resetBtn").addEventListener("click", () => {
-      state = JSON.parse(JSON.stringify(DEFAULT_STATE)); saveState(); render();
     });
     document.getElementById("copyBtn").addEventListener("click", () => {
       const lines = [`[메리츠 Super365 · 버핏 v3 요약]`, `• 대기현금: ${Math.round(state.cashUsd * state.fx).toLocaleString("ko-KR")}원 (${fmtUsd(state.cashUsd)})`, `• 종목 현황:`];
