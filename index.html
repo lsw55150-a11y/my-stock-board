@@ -15,7 +15,7 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Malgun Gothic", sans-serif;
       background: var(--bg); color: var(--text); padding: 16px; line-height: 1.45;
     }
-    .container { max-width: 840px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+    .container { max-width: 860px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
     .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px; }
     .badge {
       display: inline-block; font-size: 11px; font-weight: 700; padding: 3px 8px;
@@ -86,6 +86,12 @@
     .neg { color: var(--red); font-weight: 700; }
     .neu { color: var(--muted); }
     .act-wrap { display: inline-flex; align-items: center; gap: 4px; justify-content: flex-end; }
+    .buy-btn {
+      background: rgba(63, 185, 80, 0.14); color: var(--green);
+      border: 1px solid rgba(63, 185, 80, 0.4); border-radius: 6px;
+      padding: 4px 8px; font-size: 11.5px; font-weight: 700; cursor: pointer;
+    }
+    .buy-btn:hover { background: rgba(63, 185, 80, 0.25); }
     .sell-btn {
       background: rgba(248, 81, 73, 0.14); color: var(--red);
       border: 1px solid rgba(248, 81, 73, 0.4); border-radius: 6px;
@@ -328,6 +334,7 @@
           <td class="num ${retCls}">${retTxt}</td>
           <td class="num">
             <div class="act-wrap">
+              <button class="buy-btn" data-buy="${idx}" title="매수 후 예수금에서 자동 차감">매수</button>
               <button class="sell-btn" data-sell="${idx}" ${s.qty <= 0 ? "disabled" : ""} title="전량 매도 후 예수금에 합산">매도</button>
               <button class="del-btn" data-del="${idx}" title="목록에서 삭제">×</button>
             </div>
@@ -370,13 +377,38 @@
         });
       });
 
+      tbody.querySelectorAll(".buy-btn").forEach((btn) => {
+        btn.addEventListener("click", (e) => {
+          const i = Number(e.target.dataset.buy);
+          const s = state.stocks[i];
+          if (!s || s.price <= 0) return;
+          const maxQty = Math.floor(state.cashUsd / s.price);
+          const raw = prompt(`${s.ticker} (현재가 $${s.price.toFixed(2)}) 몇 주를 매수할까요?\n현재 예수금으로 최대 ${maxQty}주 가능`, maxQty > 0 ? "1" : "0");
+          if (raw === null) return;
+          const buyQty = Math.floor(Number(raw) || 0);
+          if (buyQty <= 0) return;
+          const cost = Number((buyQty * s.price).toFixed(2));
+          if (cost > state.cashUsd) {
+            alert(`예수금이 부족합니다. (필요: ${fmtUsd(cost)} / 보유: ${fmtUsd(state.cashUsd)})`);
+            return;
+          }
+          const newTotalQty = s.qty + buyQty;
+          const newAvg = ((s.qty * s.avg) + cost) / newTotalQty;
+          s.qty = newTotalQty;
+          s.avg = Number(newAvg.toFixed(2));
+          state.cashUsd = Number((state.cashUsd - cost).toFixed(2));
+          saveState();
+          render();
+          showToast(`${s.ticker} ${buyQty}주 매수 완료 (-${fmtUsd(cost)})`);
+        });
+      });
+
       tbody.querySelectorAll(".sell-btn").forEach((btn) => {
         btn.addEventListener("click", (e) => {
           const i = Number(e.target.dataset.sell);
           const s = state.stocks[i];
           if (!s || s.qty <= 0) return;
           const proceeds = Number((s.qty * s.price).toFixed(2));
-          if (!confirm(`${s.ticker} ${s.qty}주를 현재가 $${s.price.toFixed(2)}에 전량 매도 처리할까요?\n예수금에 ${fmtUsd(proceeds)}가 자동으로 더해집니다.`)) return;
           state.cashUsd = Number((state.cashUsd + proceeds).toFixed(2));
           s.qty = 0;
           saveState();
